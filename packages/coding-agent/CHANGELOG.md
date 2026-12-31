@@ -6,6 +6,10 @@
 
 - `/btw` and mid-turn asides now show the model's thinking in the usual thinking color, following your thinking display settings. It is not kept in the saved `/btw` history.
 
+### Fixed
+
+- `--cwd` with an empty value, for example from an unset shell variable, now stops with an error instead of starting in the current folder ([#24538](https://github.com/can1357/oh-my-pi/issues/24538)).
+
 ## [19.9.1] - 2026-12-30
 
 ### Added

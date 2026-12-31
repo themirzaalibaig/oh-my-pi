@@ -53,6 +53,8 @@ async function maybeAutoChdir(parsed: Args): Promise<void> {
 
 export async function applyStartupCwd(parsed: Args): Promise<void> {
 	if (parsed.untrustedProject) distrustProject();
+	// An empty value, as from an unset shell variable, must not start in the launch directory.
+	if (parsed.cwd === "") throw new Error("Cannot change working directory: --cwd is empty.");
 	if (parsed.cwd) {
 		try {
 			setProjectDir(parsed.cwd);
