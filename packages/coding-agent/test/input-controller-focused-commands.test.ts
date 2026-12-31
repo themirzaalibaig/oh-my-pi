@@ -232,6 +232,44 @@ describe("focused subagent view slash commands", () => {
 		},
 	);
 
+	it.each([
+		"/path/to/file.c:77-120",
+		"/path/to/file.c:77-120\n```c\nint x;\n```",
+		" /tmp/a.log is empty",
+		"/nosuchcommand",
+	])("sends %j to the focused agent, since it names no command", async text => {
+		const t = await submitFocused(text);
+		expect(t.view.prompt).toHaveBeenCalledWith(text.trim(), expect.objectContaining({ streamingBehavior: "steer" }));
+		expect(t.ctx.showStatus).not.toHaveBeenCalled();
+		expect(t.editor.text()).toBe("");
+	});
+
+	it.each([
+		"/custom",
+		"/custom some args",
+		"/ext\nmore",
+		"/template x",
+		"/filecmd x",
+		"/skill:review now",
+		"!ls",
+		"$ 1 + 1",
+	])("keeps %j gated to the main session, since it runs a command", async text => {
+		const t = createFocused(
+			{},
+			{ fileSlashCommands: new Set(["filecmd"]), skillCommands: new Map([["skill:review", {}]]) },
+			{
+				customCommands: [{ command: { name: "custom" } }],
+				extensionRunner: { getCommand: (name: string) => (name === "ext" ? {} : undefined) },
+				promptTemplates: [{ name: "template" }],
+				slashCommands: [{ name: "filecmd" }],
+			},
+		);
+		await t.submit(text);
+		expect(t.ctx.showStatus).toHaveBeenCalledWith(expect.stringContaining("return first"), expect.anything());
+		expect(t.view.prompt).not.toHaveBeenCalled();
+		expect(t.editor.text()).toBe(text);
+	});
+
 	/** A command controller whose context views `worker` while `main` is the main session. */
 	function viewing(main: object, worker: object, ctx: object = {}) {
 		return new CommandController({

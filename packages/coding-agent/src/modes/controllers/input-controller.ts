@@ -2337,6 +2337,16 @@ export class InputController {
 		return builtin !== undefined && (builtin.allowArgs === true || !parsed.args);
 	}
 
+	/** Whether `text` invokes any known command, as opposed to a message that merely starts with `/`, such as a path. */
+	#matchesSlashCommand(text: string, richText?: readonly RichTextPart[]): boolean {
+		if (!text.startsWith("/")) return false;
+		return (
+			this.#matchesBuiltinSlashCommand(text) ||
+			this.#isKnownNonBuiltinSlashCommandToken(text.slice(1).split(/\s/, 1)[0]) ||
+			isKnownSkillCommand(this.ctx, text, richText)
+		);
+	}
+
 	/** Whether `text` invokes a registered extension command, which runs locally instead of prompting the model. */
 	#isLocalExtensionCommand(text: string): boolean {
 		const extensionCommandSpace = text.indexOf(" ");
@@ -2418,7 +2428,7 @@ export class InputController {
 		) {
 			return;
 		}
-		if (text && (text.startsWith("/") || isCommandDraft(text, richText))) {
+		if (text && (this.#matchesSlashCommand(text, richText) || isCommandDraft(text, richText))) {
 			this.#showMainSessionRequired();
 			// Enter took the draft; give it back so the user can return to main and send it there.
 			restoreDetachedDraft(this.ctx.composer, richText ?? text, images, imageLinks);

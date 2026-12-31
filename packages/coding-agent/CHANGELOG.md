@@ -6,6 +6,10 @@
 
 - `/btw` and mid-turn asides now show the model's thinking in the usual thinking color, following your thinking display settings. It is not kept in the saved `/btw` history.
 
+### Fixed
+
+- Messages that start with a file path or an unknown `/word` are now sent to the subagent you are viewing, instead of being refused as a main-session command ([#25138](https://github.com/can1357/oh-my-pi/issues/25138)).
+
 ## [19.9.1] - 2026-12-30
 
 ### Added
